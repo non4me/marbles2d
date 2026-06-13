@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>marbles2d — provably-fair replay</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #0a0c12; overflow: hidden;
+        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6e9f0; }
+      #stage { position: fixed; inset: 0; }
+      #hud { position: fixed; top: 16px; left: 16px; z-index: 10; max-width: 340px;
+        background: rgba(12,16,26,0.82); border: 1px solid #1e2740; border-radius: 10px;
+        padding: 12px 14px; backdrop-filter: blur(6px); }
+      #hud .hud-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      #hud h1 { margin: 0; font-size: 14px; letter-spacing: .04em; color: #8ab4ff; }
+      #hud-toggle { background: transparent; border: 0; color: #8ab4ff; cursor: pointer;
+        font-size: 13px; line-height: 1; padding: 3px 6px; margin: -3px -4px -3px 0; border-radius: 6px;
+        transition: background .15s; }
+      #hud-toggle:hover { background: rgba(138,180,255,0.14); }
+      #hud-body { margin-top: 8px; }
+      #hud.collapsed #hud-body { display: none; }
+      #hud .row { display: flex; justify-content: space-between; gap: 10px; margin: 2px 0; }
+      #hud .k { color: #7f8aa3; } #hud .v { color: #e6e9f0; text-align: right; word-break: break-all; }
+      #hud .fair.ok { color: #69f0ae; } #hud .fair.bad { color: #ff5252; }
+      #board-cap { margin-top: 8px; border-top: 1px solid #1e2740; padding-top: 8px;
+        font-size: 11px; color: #7f8aa3; letter-spacing: .02em; }
+      #board-cap b { color: #8ab4ff; font-weight: 600; }
+      #board { margin-top: 4px; }
+      #board .slot { display: flex; align-items: center; gap: 8px; margin: 3px 0; transition: opacity .25s; }
+      #board .slot.pending { opacity: .5; }
+      #board .slot.done { opacity: 1; }
+      #board .swatch { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto;
+        object-fit: cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 0 0 1px rgba(0,0,0,0.4); }
+      #board .pos { color: #7f8aa3; width: 22px; } #board .nm { flex: 1; }
+      #board .chk { width: 14px; text-align: center; color: #69f0ae; font-weight: 700; }
+      #board .t { color: #9aa6c2; width: 54px; text-align: right;
+        font-variant-numeric: tabular-nums; }
+      #board .slot.pending .t { color: #5b6379; }
+      #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+        color: #67718c; z-index: 10; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="hud">
+      <div class="hud-head">
+        <h1>marbles2d · replay</h1>
+        <button id="hud-toggle" type="button" aria-expanded="true" title="collapse / expand">▾</button>
+      </div>
+      <div id="hud-body">
+        <div class="row"><span class="k">pool / nonce</span><span class="v" id="hud-seed">—</span></div>
+        <div class="row"><span class="k">commitment</span><span class="v" id="hud-commit">—</span></div>
+        <div class="row"><span class="k">provably fair</span><span class="v fair" id="hud-fair">—</span></div>
+        <div class="row"><span class="k">recording</span><span class="v" id="hud-hash">—</span></div>
+        <div class="row"><span class="k">t</span><span class="v" id="hud-t">0.00s</span></div>
+        <div id="board-cap"><b>expected result</b> — generated on the backend, replayed here. ✓ = finished as predicted.</div>
+        <div id="board"></div>
+      </div>
+    </div>
+    <div id="hint">deterministic replay — same seed, same race, every machine</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

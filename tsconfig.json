@@ -1,0 +1,10 @@
+{
+  "//": "Solution file for `tsc -b` typechecking. References grow as packages land.",
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/verifier" },
+    { "path": "./packages/protocol" },
+    { "path": "./apps/backend" }
+  ]
+}

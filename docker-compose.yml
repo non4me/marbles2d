@@ -1,0 +1,62 @@
+# Local backing services for the marbles2d backend persistence pass (D3) + admin.
+# Ports are offset from the defaults to avoid the other stacks already running on
+# this machine (opensearch 9201/9301, dashboard 8200).
+#
+#   docker compose up -d      # start
+#   docker compose down       # stop (keeps volumes)
+#   docker compose down -v     # stop + wipe data
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: marbles2d-postgres
+    environment:
+      POSTGRES_USER: marbles
+      POSTGRES_PASSWORD: marbles
+      POSTGRES_DB: marbles
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marbles -d marbles"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: marbles2d-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: marbles2d-minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: marbles
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

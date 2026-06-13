@@ -1,0 +1,41 @@
+{
+  "name": "marbles2d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic, provably-fair 2D marble-race betting game (monorepo).",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** run build",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "lint:deps": "depcruise packages apps tools --config .dependency-cruiser.cjs",
+    "verify:determinism": "vitest run packages/core/src/physics/determinism.test.ts",
+    "gen:schemas": "node tools/gen-schemas/gen.mjs",
+    "sim": "tsx tools/marbles-sim/src/cli.ts",
+    "demo": "pnpm --filter @marbles-race/player run dev",
+    "demo:bundle": "tsx tools/marbles-sim/src/cli.ts --nonce 7 --out apps/player/public/demo-bundle.json",
+    "build:player": "pnpm --filter @marbles-race/player run build",
+    "gate:player": "pnpm build:player && node tools/gates/check-no-physics.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:deps && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "dependency-cruiser": "^16.9.0",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "ts-json-schema-generator": "^2.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.19.1",
+    "vitest": "^2.1.8"
+  }
+}

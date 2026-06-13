@@ -1,0 +1,14 @@
+{
+  "name": "@marbles-race/marbles-sim",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CLI: run a deterministic round and emit a self-contained replay bundle (course geometry + recording) for the standalone player and verifier.",
+  "type": "module",
+  "bin": { "marbles-sim": "src/cli.ts" },
+  "scripts": {
+    "start": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@marbles-race/core": "workspace:*"
+  }
+}

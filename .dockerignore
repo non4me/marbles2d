@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.artifacts
+*.log
+.env
+.env.*
+!.env.example
+docker-compose*.yml
+Dockerfile
+.DS_Store

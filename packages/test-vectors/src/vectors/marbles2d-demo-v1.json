@@ -1,0 +1,40 @@
+{
+  "coreVersion": "marbles2d-core@1.1.0",
+  "seed": {
+    "serverSeedHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "clientSeed": "pool:marbles2d-demo:2026-01-01",
+    "nonce": 0
+  },
+  "course": {
+    "id": "demo_chevron",
+    "version": 1,
+    "hash": "sha256:9b2d0085c07fdae50a095e8124a5cef4f2ead793c13d3f5773acee02d9fc67ea"
+  },
+  "result": {
+    "order": [
+      5,
+      4,
+      2,
+      1,
+      0,
+      3,
+      6,
+      7
+    ],
+    "finishTimesMs": [
+      3127.083333333325,
+      3468.7499999999905,
+      3527.0833333333235,
+      4554.166666666682,
+      5285.416666666719,
+      5360.416666666722,
+      8183.3333333335095,
+      8852.083333333472
+    ]
+  },
+  "counts": {
+    "frames": 267,
+    "events": 27
+  },
+  "recordingHash": "sha256:8df8c35af97325025133fc415b91a6a4b78218b2d2a84e801a5d7e68465f715a"
+}

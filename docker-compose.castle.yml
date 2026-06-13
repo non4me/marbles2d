@@ -1,0 +1,124 @@
+# Castle deployment — one app container (Fastify API + built admin SPA, same origin)
+# behind Traefik+Cloudflare at https://marbles2d.troyanenko.com, guarded by HTTP
+# basic-auth. Postgres/Redis/MinIO are INTERNAL ONLY (no host ports → no clash with
+# the existing deploy-marbled-1 / deploy-postgres-1 marble-race stack, which this
+# does NOT touch). Traefik labels mirror the proven dashboard-ts pattern.
+#
+#   ssh vps
+#   cd /opt/marbles2d
+#   docker compose -f docker-compose.castle.yml up -d --build
+#
+# Data services live on an isolated `internal` bridge; only `app` also joins `web`
+# (Traefik's network) so nothing but the authenticated HTTPS surface is reachable.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: marbles2d-app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4318"
+      DATABASE_URL: postgres://marbles:${POSTGRES_PASSWORD}@postgres:5432/marbles
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: marbles
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: marbles2d
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - web
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      # --- main router: the whole host, behind basic-auth (admin SPA + /admin API) ---
+      - "traefik.http.routers.marbles2d.entrypoints=websecure"
+      - "traefik.http.routers.marbles2d.rule=Host(`marbles2d.troyanenko.com`)"
+      - "traefik.http.routers.marbles2d.tls.certresolver=cloudflare"
+      - "traefik.http.routers.marbles2d.middlewares=marbles2d-auth"
+      - "traefik.http.routers.marbles2d.priority=1"
+      # Generate your own bcrypt credential (escape every $ as $$ for compose):
+      #   htpasswd -nbB admin 'your-password' | sed -e 's/\$/\$\$/g'
+      - "traefik.http.middlewares.marbles2d-auth.basicauth.users=admin:$$2y$$05$$REPLACE_WITH_YOUR_OWN_BCRYPT_HASH_GENERATED_BY_HTPASSWD"
+      # --- public router: the replay player (/play/) + public REST (/v1/) with NO auth,
+      #     so the investor demo (https://marbles2d.troyanenko.com/play/demo.html) and the
+      #     embedded player work without credentials (msg 2578). Higher priority → wins for
+      #     these paths; everything else (the admin SPA, /admin/*) stays behind basic-auth. ---
+      - "traefik.http.routers.marbles2d-pub.entrypoints=websecure"
+      - "traefik.http.routers.marbles2d-pub.rule=Host(`marbles2d.troyanenko.com`) && (PathPrefix(`/play/`) || PathPrefix(`/v1/`))"
+      - "traefik.http.routers.marbles2d-pub.tls.certresolver=cloudflare"
+      - "traefik.http.routers.marbles2d-pub.priority=100"
+      - "traefik.http.routers.marbles2d-pub.service=marbles2d"
+      - "traefik.http.services.marbles2d.loadbalancer.server.port=4318"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: marbles2d-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marbles
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: marbles
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marbles -d marbles"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: marbles2d-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  minio:
+    image: minio/minio:latest
+    container_name: marbles2d-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: marbles
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+    volumes:
+      - miniodata:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  web:
+    external: true
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

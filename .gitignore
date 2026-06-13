@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+.vite/
+.turbo/
+# local artifacts
+/tmp/
+*.local

@@ -1,0 +1,21 @@
+{
+  "name": "@marbles-race/verifier",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Independent, open-source provably-fair verifier. Given a recording + the revealed server seed, it re-derives the round with @marbles-race/core and asserts the canonical recordingHash matches — proving the published race is exactly what the seed produces. Reproducibility, not correctness (a shared bug can't be caught by a shared engine — spec 06).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "bin": { "marbles-verify": "src/cli.ts" },
+  "scripts": {
+    "verify": "tsx src/cli.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@marbles-race/core": "workspace:*"
+  }
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>marbles2d — live demo</title>
+    <!--
+      PUBLIC investor demo (msg 2578). No auth: this page + the player iframe + the
+      /v1/demo/next driver are all carved out of the basic-auth middleware at the
+      Traefik layer. It is a thin orchestrator — it reserves a freshly generated,
+      *revealed* round from the backend, embeds the standalone replay player (which
+      auto-plays when iframed and posts RACE_FINISHED on completion), holds ~10s on
+      the results, then reserves the next. Nothing is simulated here. Because the
+      round is revealed, the embedded player's provably-fair check reads "✓ verified".
+    -->
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #07090f; overflow: hidden;
+        font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #e6e9f0; }
+      #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #0a0c12; }
+      #idle { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        flex-direction: column; gap: 14px; color: #8ab4ff; z-index: 5; }
+      #idle .spin { width: 34px; height: 34px; border: 3px solid #1e2740; border-top-color: #8ab4ff;
+        border-radius: 50%; animation: spin 0.9s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      #brand { position: fixed; top: 16px; right: 18px; z-index: 10; text-align: right;
+        background: rgba(8,11,18,0.66); border: 1px solid #1b2236; border-radius: 12px;
+        padding: 10px 14px; backdrop-filter: blur(8px); pointer-events: none; }
+      #brand .name { font-weight: 700; letter-spacing: .04em; font-size: 15px; color: #fff; }
+      #brand .name b { color: #8ab4ff; }
+      #brand .tag { font-size: 11.5px; color: #7f8aa3; margin-top: 2px; }
+      #brand .meta { font-size: 11.5px; color: #9aa6c2; margin-top: 6px;
+        display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+      #brand .pill { background: #121829; border: 1px solid #25304d; border-radius: 999px;
+        padding: 2px 9px; color: #cdd6ee; }
+      #brand .live { color: #69f0ae; } #brand .live.warn { color: #ffb454; }
+      #err { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
+        color: #ff8a8a; background: rgba(40,12,12,0.7); border: 1px solid #5a2330;
+        border-radius: 8px; padding: 6px 12px; font-size: 12px; display: none; }
+    </style>
+  </head>
+  <body>
+    <iframe id="frame" title="marbles2d live race" allow="autoplay" style="display:none"></iframe>
+    <div id="idle"><div class="spin"></div><div id="idle-text">Loading first race…</div></div>
+    <div id="brand">
+      <div class="name"><b>marbles</b>2d</div>
+      <div class="tag">deterministic · provably-fair marble racing</div>
+      <div class="meta">
+        <span class="pill">race <span id="count">0</span></span>
+        <span class="live" id="live">● live</span>
+      </div>
+    </div>
+    <div id="err"></div>
+
+    <script>
+      // ---- config ----
+      var HOLD_MS = 10000;    // results pause after a finish (also used to prepare the next race)
+      var WATCHDOG_MS = 95000; // if a race never signals finish (≤90s cap + slack), advance anyway
+      var RETRY_MS = 3000;    // buffer-empty / error backoff
+
+      var frame = document.getElementById("frame");
+      var idle = document.getElementById("idle");
+      var idleText = document.getElementById("idle-text");
+      var countEl = document.getElementById("count");
+      var liveEl = document.getElementById("live");
+      var errEl = document.getElementById("err");
+
+      var count = 0;
+      var timer = null;
+      var advancing = false; // guard against double-advance (finish + watchdog racing)
+
+      function clearTimer() { if (timer !== null) { clearTimeout(timer); timer = null; } }
+      function showErr(msg) { if (!msg) { errEl.style.display = "none"; return; } errEl.textContent = msg; errEl.style.display = "block"; }
+      function setLive(ok) { liveEl.className = ok ? "live" : "live warn"; liveEl.textContent = ok ? "● live" : "● reconnecting"; }
+
+      // Reserve the next generated + revealed round, then swap the iframe to replay it.
+      // Single reserve path (one per race): runs at startup and at the end of each hold.
+      async function runNext() {
+        clearTimer();
+        advancing = false;
+        try {
+          var res = await fetch("/v1/demo/next", { method: "POST" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          var data = await res.json();
+          count += 1;
+          countEl.textContent = String(count);
+          showErr(null);
+          setLive(true);
+          idle.style.display = "none";
+          frame.style.display = "block";
+          // ?pub=1 → the player loads the PUBLIC /v1 bundle (no auth). Cache-bust via the
+          // src change; key off roundId so each race is a fresh document (auto-plays from t=0).
+          frame.src = "./?roundId=" + encodeURIComponent(data.roundId) + "&pub=1";
+          timer = setTimeout(advance, WATCHDOG_MS); // stall guard
+        } catch (e) {
+          setLive(false);
+          showErr("buffer warming up — retrying…");
+          idleText.textContent = "Preparing races…";
+          if (count === 0) { idle.style.display = "flex"; frame.style.display = "none"; }
+          timer = setTimeout(runNext, RETRY_MS);
+        }
+      }
+
+      // Move on after a finish or the watchdog. Holds on the results for HOLD_MS first
+      // (the player keeps the finish line-up on screen the whole time).
+      function advance() {
+        if (advancing) return;
+        advancing = true;
+        clearTimer();
+        timer = setTimeout(runNext, HOLD_MS);
+      }
+
+      // The embedded player posts RACE_FINISHED (same-origin) when the playhead reaches
+      // the last frame. Hold, then advance. Duplicate messages are harmless (advancing guard).
+      window.addEventListener("message", function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        var m = ev.data;
+        if (!m || m.type !== "RACE_FINISHED") return;
+        advance();
+      });
+
+      runNext();
+    </script>
+  </body>
+</html>

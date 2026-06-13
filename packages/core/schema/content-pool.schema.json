@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ContentPool",
+  "definitions": {
+    "ContentPool": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        },
+        "status": {
+          "$ref": "#/definitions/PoolStatus"
+        },
+        "name": {
+          "type": "string"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PoolSegmentRef"
+          }
+        },
+        "balls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "ball-def ids in this pool."
+        },
+        "obstaclesAllowList": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null ⇒ all published obstacles allowed; else the only allowed obstacle-def ids."
+        },
+        "trackGenerationConfig": {
+          "$ref": "#/definitions/TrackGenerationConfig"
+        },
+        "ballCount": {
+          "type": "number"
+        },
+        "activeFrom": {
+          "type": "string"
+        },
+        "activeTo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "status",
+        "name",
+        "segments",
+        "balls",
+        "obstaclesAllowList",
+        "trackGenerationConfig",
+        "ballCount",
+        "activeFrom",
+        "activeTo",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "PoolStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "deprecated",
+        "archived"
+      ],
+      "description": "Pools have their own active/inactive lifecycle."
+    },
+    "PoolSegmentRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "minVersion": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "minVersion"
+      ],
+      "additionalProperties": false
+    },
+    "TrackGenerationConfig": {
+      "type": "object",
+      "properties": {
+        "minSegments": {
+          "type": "number"
+        },
+        "maxSegments": {
+          "type": "number"
+        },
+        "targetChaosLevel": {
+          "type": "number"
+        },
+        "targetDurationMs": {
+          "type": "number"
+        },
+        "durationVarianceMs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "minSegments",
+        "maxSegments",
+        "targetChaosLevel",
+        "targetDurationMs",
+        "durationVarianceMs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://schemas.marbles-race.example/content-pool/v1.json"
+}

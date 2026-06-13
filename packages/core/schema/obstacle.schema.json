@@ -1,0 +1,238 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ObstacleDef",
+  "definitions": {
+    "ObstacleDef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number",
+          "description": "semver-like integer, ≥1, bumped on every published edit."
+        },
+        "status": {
+          "$ref": "#/definitions/ArtifactStatus"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/ObstacleType"
+        },
+        "physics": {
+          "$ref": "#/definitions/ObstaclePhysics"
+        },
+        "parametersSchema": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/ObstacleParamSpec"
+          }
+        },
+        "stateFn": {
+          "$ref": "#/definitions/StateFnId",
+          "description": "dynamic obstacles only: the registered deterministic state function."
+        },
+        "visual": {
+          "type": "object",
+          "properties": {
+            "assetId": {
+              "type": "string"
+            },
+            "anchor": {
+              "$ref": "#/definitions/Vec2Lit"
+            },
+            "scale": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "assetId",
+            "anchor",
+            "scale"
+          ],
+          "additionalProperties": false
+        },
+        "audio": {
+          "type": "object",
+          "properties": {
+            "hitSoundId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ambientSoundId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "hitSoundId",
+            "ambientSoundId"
+          ],
+          "additionalProperties": false
+        },
+        "tags": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "static",
+                "dynamic",
+                "static-trigger"
+              ]
+            },
+            "interactionType": {
+              "type": "string"
+            },
+            "difficulty": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "category",
+            "interactionType",
+            "difficulty"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "id",
+        "name",
+        "parametersSchema",
+        "physics",
+        "status",
+        "type",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "ArtifactStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "deprecated",
+        "archived"
+      ],
+      "description": "Artifact lifecycle. A published artifact is immutable in-place; an edit makes a new version."
+    },
+    "ObstacleType": {
+      "type": "string",
+      "enum": [
+        "wall",
+        "bumper",
+        "funnel",
+        "pendulum",
+        "booster",
+        "splitter"
+      ]
+    },
+    "ObstaclePhysics": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "engine kind, e.g. \"kinematic_arc\" for a pendulum, \"static_circle\" for a bumper."
+        },
+        "armLength": {
+          "type": "number"
+        },
+        "bobRadius": {
+          "type": "number"
+        },
+        "amplitudeRad": {
+          "type": "number"
+        },
+        "restitution": {
+          "type": "number"
+        },
+        "impulse": {
+          "type": "number",
+          "description": "booster: impulse magnitude; other static kinds: as documented per type."
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "ObstacleParamSpec": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "default": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "min",
+        "max",
+        "default"
+      ],
+      "additionalProperties": false,
+      "description": "A tunable parameter an instance may set (the def declares the bounds + default)."
+    },
+    "StateFnId": {
+      "type": "string",
+      "enum": [
+        "pendulum_sine_v1",
+        "rotor_linear_v1"
+      ],
+      "description": "Registered deterministic state functions (enum lives in obstacles/registry)."
+    },
+    "Vec2Lit": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "Plain serializable 2-vector (distinct from the math Vec2 helper namespace)."
+    }
+  },
+  "$id": "https://schemas.marbles-race.example/obstacle/v1.json"
+}

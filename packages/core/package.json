@@ -1,0 +1,23 @@
+{
+  "name": "@marbles-race/core",
+  "version": "0.0.0",
+  "description": "Deterministic, zero-runtime-dependency kernel: seeded PRNG, provably-fair seed pipeline, fixed-timestep physics, track generation, obstacles, recording. The single source of simulation truth, shared by backend, verifier, admin and (replay-only) player.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./replay": {
+      "types": "./src/replay.ts",
+      "default": "./src/replay.ts"
+    }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "comment-dependencies": "INTENTIONALLY EMPTY. core is the zero-runtime-dependency kernel; SHA-256/HMAC are pure TS. Enforced by .dependency-cruiser.cjs (core-is-leaf)."
+}

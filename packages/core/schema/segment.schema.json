@@ -1,0 +1,469 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/TrackSegment",
+  "definitions": {
+    "TrackSegment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number",
+          "description": "semver-like integer, ≥1, bumped on every published edit."
+        },
+        "status": {
+          "$ref": "#/definitions/ArtifactStatus"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "bounds": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "ports": {
+          "$ref": "#/definitions/SegmentPorts"
+        },
+        "geometry": {
+          "$ref": "#/definitions/SegmentGeometry"
+        },
+        "obstacles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ObstacleInstance"
+          }
+        },
+        "tags": {
+          "$ref": "#/definitions/SegmentTags"
+        },
+        "validation": {
+          "$ref": "#/definitions/SegmentValidation"
+        }
+      },
+      "required": [
+        "bounds",
+        "createdAt",
+        "geometry",
+        "id",
+        "name",
+        "obstacles",
+        "ports",
+        "status",
+        "tags",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "ArtifactStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "deprecated",
+        "archived"
+      ],
+      "description": "Artifact lifecycle. A published artifact is immutable in-place; an edit makes a new version."
+    },
+    "SegmentPorts": {
+      "type": "object",
+      "properties": {
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SegmentPort"
+          }
+        },
+        "out": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SegmentPort"
+          }
+        }
+      },
+      "required": [
+        "in",
+        "out"
+      ],
+      "additionalProperties": false
+    },
+    "SegmentPort": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "direction": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "velocityEnvelope": {
+          "$ref": "#/definitions/VelocityEnvelope"
+        },
+        "width": {
+          "type": "number"
+        },
+        "weight": {
+          "type": "number",
+          "description": "out-port only: balancing hint for the generator (shares across out ports ≈ 1)."
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "direction",
+        "velocityEnvelope",
+        "width"
+      ],
+      "additionalProperties": false,
+      "description": "A segment connection point. `weight` (out ports only) biases the track generator."
+    },
+    "Vec2Lit": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "Plain serializable 2-vector (distinct from the math Vec2 helper namespace)."
+    },
+    "VelocityEnvelope": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "SegmentGeometry": {
+      "type": "object",
+      "properties": {
+        "staticColliders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Collider"
+          }
+        },
+        "visualLayers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VisualLayer"
+          }
+        }
+      },
+      "required": [
+        "staticColliders",
+        "visualLayers"
+      ],
+      "additionalProperties": false
+    },
+    "Collider": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SegmentCollider"
+        },
+        {
+          "$ref": "#/definitions/ArcCollider"
+        },
+        {
+          "$ref": "#/definitions/CircleCollider"
+        }
+      ]
+    },
+    "SegmentCollider": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "segment"
+        },
+        "a": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "b": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "restitution": {
+          "type": "number"
+        },
+        "friction": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "a",
+        "b",
+        "restitution",
+        "friction"
+      ],
+      "additionalProperties": false
+    },
+    "ArcCollider": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "arc"
+        },
+        "center": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "startAngle": {
+          "type": "number",
+          "description": "Arc span in radians, measured from +X toward +Y (atan2 convention)."
+        },
+        "endAngle": {
+          "type": "number"
+        },
+        "restitution": {
+          "type": "number"
+        },
+        "friction": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "center",
+        "radius",
+        "startAngle",
+        "endAngle",
+        "restitution",
+        "friction"
+      ],
+      "additionalProperties": false
+    },
+    "CircleCollider": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "circle"
+        },
+        "center": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "restitution": {
+          "type": "number"
+        },
+        "friction": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "center",
+        "radius",
+        "restitution",
+        "friction"
+      ],
+      "additionalProperties": false
+    },
+    "VisualLayer": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "z": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "assetId",
+        "z"
+      ],
+      "additionalProperties": false,
+      "description": "Art asset reference for rendering (the asset bytes live in S3, not the JSON)."
+    },
+    "ObstacleInstance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "refVersion": {
+          "type": "number"
+        },
+        "position": {
+          "$ref": "#/definitions/Vec2Lit"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/definitions/Vec2Lit"
+              }
+            ]
+          },
+          "description": "Instance overrides for the def's parametersSchema (validated against it)."
+        }
+      },
+      "required": [
+        "id",
+        "ref",
+        "refVersion",
+        "position",
+        "params"
+      ],
+      "additionalProperties": false,
+      "description": "An obstacle placed in a segment: an instance bound to a specific obstacle-def version."
+    },
+    "SegmentTags": {
+      "type": "object",
+      "properties": {
+        "difficulty": {
+          "type": "number"
+        },
+        "chaosLevel": {
+          "type": "number",
+          "description": "designer's subjective 1–10 chaos rating; the generator balances on it."
+        },
+        "durationEstimateMs": {
+          "type": "number"
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "$ref": "#/definitions/SegmentRole",
+          "description": "assembly role; absent ⇒ \"middle\"."
+        }
+      },
+      "required": [
+        "difficulty",
+        "chaosLevel",
+        "durationEstimateMs",
+        "themes"
+      ],
+      "additionalProperties": false
+    },
+    "SegmentRole": {
+      "type": "string",
+      "enum": [
+        "start",
+        "middle",
+        "finish"
+      ],
+      "description": "A segment's role in track assembly (spec 07 §\"Финишный сегмент\", `getStartSegments` / `getFinishSegments`). `start` seeds the spawn band, `finish` carries the finish line, `middle` (the default when omitted) is body the generator stitches between them."
+    },
+    "SegmentValidation": {
+      "type": "object",
+      "properties": {
+        "lastRunAt": {
+          "type": "string"
+        },
+        "simulations": {
+          "type": "number"
+        },
+        "completionRate": {
+          "type": "number"
+        },
+        "outDistribution": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "share of balls leaving via each out-port id (must be ~balanced)."
+        },
+        "durationP50Ms": {
+          "type": "number"
+        },
+        "durationP95Ms": {
+          "type": "number"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "passedChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failedChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "lastRunAt",
+        "simulations",
+        "completionRate",
+        "outDistribution",
+        "durationP50Ms",
+        "durationP95Ms",
+        "passed",
+        "passedChecks",
+        "failedChecks"
+      ],
+      "additionalProperties": false,
+      "description": "The last validator run (spec 04 §validation). Production accepts only `passed` segments."
+    }
+  },
+  "$id": "https://schemas.marbles-race.example/segment/v1.json"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@marbles-race/player",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Standalone provably-fair REPLAY player (PixiJS). Draws course geometry + animates a Recording's frames. Physics-free: imports only @marbles-race/core/replay, never the simulator.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4317"
+  },
+  "dependencies": {
+    "@marbles-race/core": "workspace:*",
+    "@marbles-race/protocol": "workspace:*",
+    "pixi.js": "^8.6.6"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7"
+  }
+}

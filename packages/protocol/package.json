@@ -1,0 +1,17 @@
+{
+  "name": "@marbles-race/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Player↔Host postMessage protocol v1.0 (spec 03) — the integrator-facing API. Versioned message types + a small typed bridge. Zero deps; shared by the player and any host SDK.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {}
+}

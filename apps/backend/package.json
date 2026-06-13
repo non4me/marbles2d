@@ -1,0 +1,23 @@
+{
+  "name": "@marbles-race/backend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Source-of-truth backend: provably-fair round generation, in-memory storage (D3: PG/Redis/S3 come at the persistence pass), hash-chained audit log, and a Fastify API. Imports @marbles-race/core for the deterministic simulator.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1063.0",
+    "@fastify/cors": "^11.2.0",
+    "@fastify/static": "^8.0.0",
+    "@marbles-race/core": "workspace:*",
+    "fastify": "^5.2.0",
+    "ioredis": "^5.11.1",
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.20.0"
+  }
+}

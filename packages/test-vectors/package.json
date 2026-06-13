@@ -1,0 +1,13 @@
+{
+  "name": "@marbles-race/test-vectors",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Frozen golden vectors (language-agnostic JSON) that pin seed→outcome bit-for-bit. The cross-engine determinism gate: every @marbles-race/core port must reproduce these exactly.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@marbles-race/core": "workspace:*"
+  }
+}

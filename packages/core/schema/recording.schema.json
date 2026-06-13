@@ -1,0 +1,322 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Recording",
+  "definitions": {
+    "Recording": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "marbles2d/recording/v1"
+        },
+        "roundId": {
+          "type": "string"
+        },
+        "poolId": {
+          "type": "string"
+        },
+        "coreVersion": {
+          "type": "string",
+          "description": "Version/build hash of"
+        },
+        "provablyFair": {
+          "$ref": "#/definitions/ProvablyFairBlock"
+        },
+        "constants": {
+          "$ref": "#/definitions/PhysicsConstants"
+        },
+        "course": {
+          "$ref": "#/definitions/CourseManifest"
+        },
+        "balls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BallSpawnInfo"
+          }
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Frame"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RecordingEvent"
+          }
+        },
+        "result": {
+          "$ref": "#/definitions/RaceResult"
+        }
+      },
+      "required": [
+        "schema",
+        "roundId",
+        "poolId",
+        "coreVersion",
+        "provablyFair",
+        "constants",
+        "course",
+        "balls",
+        "frames",
+        "events",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "ProvablyFairBlock": {
+      "type": "object",
+      "properties": {
+        "commitment": {
+          "type": "string"
+        },
+        "serverSeed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clientSeed": {
+          "type": "string"
+        },
+        "nonce": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "commitment",
+        "serverSeed",
+        "clientSeed",
+        "nonce"
+      ],
+      "additionalProperties": false
+    },
+    "PhysicsConstants": {
+      "type": "object",
+      "properties": {
+        "tickHz": {
+          "type": "number"
+        },
+        "substeps": {
+          "type": "number"
+        },
+        "dragK": {
+          "type": "number"
+        },
+        "ballBallRestitution": {
+          "type": "number"
+        },
+        "snapshotHz": {
+          "type": "number"
+        },
+        "maxRaceMs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "tickHz",
+        "substeps",
+        "dragK",
+        "ballBallRestitution",
+        "snapshotHz",
+        "maxRaceMs"
+      ],
+      "additionalProperties": false
+    },
+    "CourseManifest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        },
+        "hash": {
+          "type": "string",
+          "description": "sha256 of the canonical course bytes — pins the exact geometry."
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "hash"
+      ],
+      "additionalProperties": false
+    },
+    "BallSpawnInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "ballDef": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ballDef"
+      ],
+      "additionalProperties": false
+    },
+    "Frame": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "number",
+          "description": "ms from race start (snapshot grid)."
+        },
+        "balls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FrameBall"
+          }
+        }
+      },
+      "required": [
+        "t",
+        "balls"
+      ],
+      "additionalProperties": false
+    },
+    "FrameBall": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "vx": {
+          "type": "number"
+        },
+        "vy": {
+          "type": "number"
+        },
+        "spin": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y",
+        "vx",
+        "vy",
+        "spin"
+      ],
+      "additionalProperties": false
+    },
+    "RecordingEvent": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "number"
+            },
+            "type": {
+              "type": "string",
+              "const": "collision_ball_ball"
+            },
+            "ballIds": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "t",
+            "type",
+            "ballIds"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "number"
+            },
+            "type": {
+              "type": "string",
+              "const": "obstacle_hit"
+            },
+            "ballId": {
+              "type": "number"
+            },
+            "obstacleId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "t",
+            "type",
+            "ballId",
+            "obstacleId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "number"
+            },
+            "type": {
+              "type": "string",
+              "const": "ball_finished"
+            },
+            "ballId": {
+              "type": "number"
+            },
+            "place": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "t",
+            "type",
+            "ballId",
+            "place"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RaceResult": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Ball ids from 1st place to last."
+        },
+        "finishTimesMs": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Finish time (ms) per ball, indexed parallel to `order`."
+        }
+      },
+      "required": [
+        "order",
+        "finishTimesMs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://schemas.marbles-race.example/recording/v1.json"
+}
